@@ -1,0 +1,142 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Career Tracker API",
+    "version": "1.0.0",
+    "description": "REST API for Career Tracker — Personal Job & Internship Tracker"
+  },
+  "servers": [
+    { "url": "http://localhost:5000", "description": "Local development server" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/health": {
+      "get": { "summary": "Health check", "security": [], "responses": { "200": { "description": "Service healthy" } } }
+    },
+    "/api/v1/auth/register": {
+      "post": { "summary": "Register user", "security": [], "responses": { "201": { "description": "Registered" }, "409": { "description": "Duplicate email" } } }
+    },
+    "/api/v1/auth/login": {
+      "post": { "summary": "Login user", "security": [], "responses": { "200": { "description": "Authenticated" }, "401": { "description": "Invalid credentials" } } }
+    },
+    "/api/v1/auth/refresh": {
+      "post": { "summary": "Rotate refresh token", "security": [], "responses": { "200": { "description": "Tokens refreshed" }, "401": { "description": "Invalid/revoked token" } } }
+    },
+    "/api/v1/auth/logout": {
+      "post": { "summary": "Logout user", "responses": { "200": { "description": "Logged out" } } }
+    },
+    "/api/v1/auth/me": {
+      "get": { "summary": "Get current user profile", "responses": { "200": { "description": "Profile" } } },
+      "patch": { "summary": "Update current user profile", "responses": { "200": { "description": "Updated profile" } } }
+    },
+    "/api/v1/auth/change-password": {
+      "patch": { "summary": "Change password", "responses": { "200": { "description": "Password changed" } } }
+    },
+    "/api/v1/opportunities": {
+      "get": { "summary": "List opportunities", "responses": { "200": { "description": "Paginated opportunities" } } },
+      "post": { "summary": "Create saved opportunity", "responses": { "201": { "description": "Created" } } }
+    },
+    "/api/v1/opportunities/upcoming-deadlines": {
+      "get": { "summary": "List upcoming opportunity deadlines", "responses": { "200": { "description": "Upcoming deadlines" } } }
+    },
+    "/api/v1/opportunities/overdue-deadlines": {
+      "get": { "summary": "List overdue opportunity deadlines", "responses": { "200": { "description": "Overdue deadlines" } } }
+    },
+    "/api/v1/opportunities/{id}": {
+      "get": { "summary": "Get opportunity", "responses": { "200": { "description": "Opportunity" } } },
+      "patch": { "summary": "Update opportunity", "responses": { "200": { "description": "Updated" } } },
+      "delete": { "summary": "Delete opportunity", "responses": { "200": { "description": "Deleted" } } }
+    },
+    "/api/v1/opportunities/{id}/status": {
+      "patch": { "summary": "Update opportunity status", "responses": { "200": { "description": "Status updated" } } }
+    },
+    "/api/v1/opportunities/{id}/bookmark": {
+      "patch": { "summary": "Toggle opportunity bookmark", "responses": { "200": { "description": "Bookmark updated" } } }
+    },
+    "/api/v1/applications": {
+      "get": { "summary": "List applications", "responses": { "200": { "description": "Paginated applications" } } },
+      "post": { "summary": "Create application", "responses": { "201": { "description": "Created" } } }
+    },
+    "/api/v1/applications/statistics": {
+      "get": { "summary": "Get application statistics", "responses": { "200": { "description": "Statistics" } } }
+    },
+    "/api/v1/applications/{id}": {
+      "get": { "summary": "Get application", "responses": { "200": { "description": "Application" } } },
+      "patch": { "summary": "Update application", "responses": { "200": { "description": "Updated" } } },
+      "delete": { "summary": "Delete application", "responses": { "200": { "description": "Deleted" } } }
+    },
+    "/api/v1/applications/{id}/status": {
+      "patch": { "summary": "Update application status & history", "responses": { "200": { "description": "Updated" } } }
+    },
+    "/api/v1/applications/{id}/reapply": {
+      "post": { "summary": "Submit reapplication attempt", "responses": { "201": { "description": "Reapplied" } } }
+    },
+    "/api/v1/reminders": {
+      "get": { "summary": "List reminders", "responses": { "200": { "description": "Paginated reminders" } } },
+      "post": { "summary": "Create reminder", "responses": { "201": { "description": "Created" } } }
+    },
+    "/api/v1/reminders/upcoming": {
+      "get": { "summary": "List upcoming reminders", "responses": { "200": { "description": "Upcoming reminders" } } }
+    },
+    "/api/v1/reminders/overdue": {
+      "get": { "summary": "List overdue pending reminders", "responses": { "200": { "description": "Overdue reminders" } } }
+    },
+    "/api/v1/reminders/{id}": {
+      "get": { "summary": "Get reminder", "responses": { "200": { "description": "Reminder" } } },
+      "patch": { "summary": "Update reminder", "responses": { "200": { "description": "Updated" } } },
+      "delete": { "summary": "Delete reminder", "responses": { "200": { "description": "Deleted" } } }
+    },
+    "/api/v1/reminders/{id}/complete": {
+      "patch": { "summary": "Mark reminder completed", "responses": { "200": { "description": "Completed" } } }
+    },
+    "/api/v1/reminders/{id}/dismiss": {
+      "patch": { "summary": "Dismiss reminder", "responses": { "200": { "description": "Dismissed" } } }
+    },
+    "/api/v1/watches": {
+      "get": { "summary": "List company watches", "responses": { "200": { "description": "Paginated watches" } } },
+      "post": { "summary": "Create company watch", "responses": { "201": { "description": "Created" } } }
+    },
+    "/api/v1/watches/{id}": {
+      "get": { "summary": "Get company watch", "responses": { "200": { "description": "Watch" } } },
+      "patch": { "summary": "Update company watch", "responses": { "200": { "description": "Updated" } } },
+      "delete": { "summary": "Delete company watch", "responses": { "200": { "description": "Deleted" } } }
+    },
+    "/api/v1/watches/{id}/check": {
+      "patch": { "summary": "Mark company watch as checked", "responses": { "200": { "description": "Checked" } } }
+    },
+    "/api/v1/interviews": {
+      "get": { "summary": "List interviews", "responses": { "200": { "description": "Paginated interviews" } } },
+      "post": { "summary": "Create interview", "responses": { "201": { "description": "Created" } } }
+    },
+    "/api/v1/interviews/upcoming": {
+      "get": { "summary": "List upcoming interviews", "responses": { "200": { "description": "Upcoming interviews" } } }
+    },
+    "/api/v1/interviews/{id}": {
+      "get": { "summary": "Get interview", "responses": { "200": { "description": "Interview" } } },
+      "patch": { "summary": "Update interview", "responses": { "200": { "description": "Updated" } } },
+      "delete": { "summary": "Delete interview", "responses": { "200": { "description": "Deleted" } } }
+    },
+    "/api/v1/notes": {
+      "get": { "summary": "List notes", "responses": { "200": { "description": "Paginated notes" } } },
+      "post": { "summary": "Create note", "responses": { "201": { "description": "Created" } } }
+    },
+    "/api/v1/notes/{id}": {
+      "get": { "summary": "Get note", "responses": { "200": { "description": "Note" } } },
+      "patch": { "summary": "Update note", "responses": { "200": { "description": "Updated" } } },
+      "delete": { "summary": "Delete note", "responses": { "200": { "description": "Deleted" } } }
+    },
+    "/api/v1/dashboard/summary": {
+      "get": { "summary": "Get user-scoped dashboard summary", "responses": { "200": { "description": "Dashboard summary" } } }
+    }
+  }
+}
+
