@@ -27,7 +27,14 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-secure-store"
-    ]
+      "expo-secure-store",
+      "expo-asset"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "585f0b56-1617-4724-9a9a-e3297e27d620"
+      }
+    },
+    "owner": "dhiraj-001"
   }
 }

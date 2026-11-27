@@ -15,6 +15,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import * as dashboardApi from '../../api/dashboard.api';
 import * as opportunitiesApi from '../../api/opportunities.api';
 import * as remindersApi from '../../api/reminders.api';
+import { AnimatedFadeIn } from '../../components/AnimatedFadeIn';
 import { BottomSheet } from '../../components/BottomSheet';
 import { IconButton } from '../../components/Buttons';
 import { EmptyState } from '../../components/EmptyState';
@@ -132,7 +133,7 @@ export function HomeScreen({ navigation }) {
             style={{ marginTop: spacing.base }}
           />
         ) : (
-          <>
+          <AnimatedFadeIn>
             {/* Compact Glass Summary Card */}
             <GlassCard style={{ marginTop: spacing.base }}>
               <View style={styles.summaryRow}>
@@ -324,7 +325,7 @@ export function HomeScreen({ navigation }) {
                 </View>
               )}
             </View>
-          </>
+          </AnimatedFadeIn>
         )}
       </ScrollView>
 

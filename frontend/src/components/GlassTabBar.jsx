@@ -1,9 +1,10 @@
 import { BlurView } from 'expo-blur';
 import { Bell, BookmarkCheck, Briefcase, Home } from 'lucide-react-native';
-import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
 const TAB_ICONS = {
   HomeTab: Home,
@@ -11,6 +12,70 @@ const TAB_ICONS = {
   ApplicationsTab: Briefcase,
   RemindersTab: Bell,
 };
+
+function TabItem({ route, label, isFocused, onPress }) {
+  const { theme } = useTheme();
+  const reducedMotion = useReducedMotion();
+  const { colors, radius } = theme;
+  const Icon = TAB_ICONS[route.name] || Home;
+  const scale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    if (isFocused) {
+      Animated.sequence([
+        Animated.timing(scale, {
+          toValue: 0.94,
+          duration: 80,
+          useNativeDriver: true,
+        }),
+        Animated.spring(scale, {
+          toValue: 1,
+          damping: 14,
+          stiffness: 260,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [isFocused, reducedMotion, scale]);
+
+  return (
+    <Animated.View style={{ flex: 1, transform: [{ scale }] }}>
+      <Pressable
+        accessibilityRole="tab"
+        accessibilityState={{ selected: isFocused }}
+        accessibilityLabel={label}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.tabButton,
+          {
+            borderRadius: radius.lg,
+            backgroundColor: isFocused ? colors.accentSoft : 'transparent',
+            opacity: pressed ? 0.75 : 1,
+          },
+        ]}
+      >
+        <Icon
+          size={20}
+          strokeWidth={isFocused ? 2.2 : 1.8}
+          color={isFocused ? colors.accent : colors.textSecondary}
+        />
+        <Text
+          numberOfLines={1}
+          style={[
+            styles.label,
+            {
+              color: isFocused ? colors.accent : colors.textSecondary,
+              fontWeight: isFocused ? '600' : '500',
+            },
+          ]}
+        >
+          {label}
+        </Text>
+      </Pressable>
+    </Animated.View>
+  );
+}
 
 export function GlassTabBar({ state, descriptors, navigation }) {
   const insets = useSafeAreaInsets();
@@ -48,7 +113,6 @@ export function GlassTabBar({ state, descriptors, navigation }) {
             const { options } = descriptors[route.key];
             const label = options.tabBarLabel ?? options.title ?? route.name;
             const isFocused = state.index === index;
-            const Icon = TAB_ICONS[route.name] || Home;
 
             const onPress = () => {
               const event = navigation.emit({
@@ -62,39 +126,13 @@ export function GlassTabBar({ state, descriptors, navigation }) {
             };
 
             return (
-              <Pressable
+              <TabItem
                 key={route.key}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isFocused }}
-                accessibilityLabel={label}
+                route={route}
+                label={label}
+                isFocused={isFocused}
                 onPress={onPress}
-                style={({ pressed }) => [
-                  styles.tabButton,
-                  {
-                    borderRadius: radius.lg,
-                    backgroundColor: isFocused ? colors.accentSoft : 'transparent',
-                    opacity: pressed ? 0.75 : 1,
-                  },
-                ]}
-              >
-                <Icon
-                  size={20}
-                  strokeWidth={isFocused ? 2.2 : 1.8}
-                  color={isFocused ? colors.accent : colors.textSecondary}
-                />
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.label,
-                    {
-                      color: isFocused ? colors.accent : colors.textSecondary,
-                      fontWeight: isFocused ? '600' : '500',
-                    },
-                  ]}
-                >
-                  {label}
-                </Text>
-              </Pressable>
+              />
             );
           })}
         </View>
@@ -122,7 +160,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   tabButton: {
-    flex: 1,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
@@ -134,4 +171,3 @@ const styles = StyleSheet.create({
     lineHeight: 14,
   },
 });
-

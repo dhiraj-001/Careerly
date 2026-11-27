@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, LayoutAnimation, Platform, UIManager } from 'react-native';
 import { z } from 'zod';
 import * as opportunitiesApi from '../../api/opportunities.api';
 import { AppHeader } from '../../components/AppHeader';
@@ -268,7 +268,13 @@ export function OpportunityFormScreen({ route, navigation }) {
         />
 
         <Pressable
-          onPress={() => setShowMore((prev) => !prev)}
+          onPress={() => {
+            if (Platform.OS === 'android') {
+              UIManager.setLayoutAnimationEnabledExperimental?.(true);
+            }
+            LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+            setShowMore((prev) => !prev);
+          }}
           style={[
             styles.moreToggle,
             {

@@ -36,6 +36,7 @@ function MainTabs() {
       tabBar={(props) => <GlassTabBar {...props} />}
       screenOptions={{
         headerShown: false,
+        animation: 'fade',
       }}
     >
       <Tab.Screen name="HomeTab" component={HomeScreen} options={{ tabBarLabel: 'Home' }} />
@@ -60,7 +61,12 @@ function MainTabs() {
 
 function AuthStack() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation: 'fade',
+      }}
+    >
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="Register" component={RegisterScreen} />
     </Stack.Navigator>
@@ -69,21 +75,54 @@ function AuthStack() {
 
 function AppStack() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation: 'slide_from_right',
+      }}
+    >
       <Stack.Screen name="MainTabs" component={MainTabs} />
       <Stack.Screen name="OpportunityDetail" component={OpportunityDetailScreen} />
-      <Stack.Screen name="OpportunityForm" component={OpportunityFormScreen} />
+      <Stack.Screen
+        name="OpportunityForm"
+        component={OpportunityFormScreen}
+        options={{ animation: 'fade_from_bottom' }}
+      />
       <Stack.Screen name="ApplicationDetail" component={ApplicationDetailScreen} />
-      <Stack.Screen name="ApplicationForm" component={ApplicationFormScreen} />
+      <Stack.Screen
+        name="ApplicationForm"
+        component={ApplicationFormScreen}
+        options={{ animation: 'fade_from_bottom' }}
+      />
       <Stack.Screen name="ReminderDetail" component={ReminderDetailScreen} />
-      <Stack.Screen name="ReminderForm" component={ReminderFormScreen} />
+      <Stack.Screen
+        name="ReminderForm"
+        component={ReminderFormScreen}
+        options={{ animation: 'fade_from_bottom' }}
+      />
       <Stack.Screen name="Watchlist" component={WatchlistScreen} />
-      <Stack.Screen name="WatchForm" component={WatchFormScreen} />
+      <Stack.Screen
+        name="WatchForm"
+        component={WatchFormScreen}
+        options={{ animation: 'fade_from_bottom' }}
+      />
       <Stack.Screen name="Interviews" component={InterviewsScreen} />
-      <Stack.Screen name="InterviewForm" component={InterviewFormScreen} />
+      <Stack.Screen
+        name="InterviewForm"
+        component={InterviewFormScreen}
+        options={{ animation: 'fade_from_bottom' }}
+      />
       <Stack.Screen name="Notes" component={NotesScreen} />
-      <Stack.Screen name="NoteForm" component={NoteFormScreen} />
-      <Stack.Screen name="Search" component={SearchScreen} />
+      <Stack.Screen
+        name="NoteForm"
+        component={NoteFormScreen}
+        options={{ animation: 'fade_from_bottom' }}
+      />
+      <Stack.Screen
+        name="Search"
+        component={SearchScreen}
+        options={{ animation: 'fade' }}
+      />
       <Stack.Screen name="Profile" component={ProfileScreen} />
     </Stack.Navigator>
   );
