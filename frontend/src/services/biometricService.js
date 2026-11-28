@@ -21,10 +21,10 @@ export async function getBiometricAvailability() {
     }
 
     let label = 'Biometrics';
-    if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) {
-      label = Platform.OS === 'ios' ? 'Face ID' : 'Face Unlock';
-    } else if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) {
+    if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) {
       label = Platform.OS === 'ios' ? 'Touch ID' : 'Fingerprint';
+    } else if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) {
+      label = Platform.OS === 'ios' ? 'Face ID' : 'Biometrics';
     }
 
     return { available: true, label };

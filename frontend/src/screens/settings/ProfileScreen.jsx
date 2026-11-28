@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { Bell, Fingerprint, LogOut } from 'lucide-react-native';
+import { Fingerprint, LogOut } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -24,7 +24,6 @@ import {
 import {
   isNotificationsEnabled,
   requestNotificationPermissions,
-  sendTestNotification,
   setNotificationsEnabled,
 } from '../../services/notificationService';
 import { joinCommaSeparatedList, parseCommaSeparatedList } from '../../utils/format';
@@ -215,18 +214,6 @@ export function ProfileScreen({ navigation }) {
             {notifMsg ? (
               <Text style={[typography.meta, { color: colors.accent }]}>{notifMsg}</Text>
             ) : null}
-            <SecondaryButton
-              title="Send Test Notification"
-              icon={<Bell size={15} color={colors.textPrimary} />}
-              onPress={async () => {
-                const res = await sendTestNotification();
-                setNotifMsg(
-                  res.ok
-                    ? 'Test notification scheduled (fires in ~2 seconds).'
-                    : 'Please allow notification permissions in device settings.'
-                );
-              }}
-            />
           </View>
         </View>
 

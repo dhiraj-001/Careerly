@@ -1,0 +1,19 @@
+name = "careerly-api"
+main = "src/index.js"
+compatibility_date = "2025-02-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+NODE_ENV = "production"
+CLIENT_ORIGINS = "http://localhost:3000,http://localhost:5173"
+JWT_ACCESS_EXPIRES_IN = "15m"
+JWT_REFRESH_EXPIRES_IN = "7d"
+DEFAULT_TIMEZONE = "Asia/Kolkata"
+
+# After running `npx wrangler d1 create careerly_db`, replace database_id below with your D1 ID
+[[d1_databases]]
+binding = "DB"
+database_name = "careerly_db"
+database_id = "c47b62d6-a5b5-46a1-8f9f-144e1570bcad"
+migrations_dir = "migrations"
+
