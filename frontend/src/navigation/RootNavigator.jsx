@@ -1,7 +1,8 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { DefaultTheme, DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import React from 'react';
+import * as SplashScreen from 'expo-splash-screen';
+import React, { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { GlassTabBar } from '../components/GlassTabBar';
 import { useAuth } from '../context/AuthContext';
@@ -27,6 +28,8 @@ import { ReminderDetailScreen } from '../screens/reminders/ReminderDetailScreen'
 import { ReminderFormScreen } from '../screens/reminders/ReminderFormScreen';
 import { RemindersScreen } from '../screens/reminders/RemindersScreen';
 import { ProfileScreen } from '../screens/settings/ProfileScreen';
+import { VaultFormScreen } from '../screens/vault/VaultFormScreen';
+import { VaultScreen } from '../screens/vault/VaultScreen';
 import { WatchFormScreen } from '../screens/watchlist/WatchFormScreen';
 import { WatchlistScreen } from '../screens/watchlist/WatchlistScreen';
 
@@ -127,10 +130,12 @@ function AppStack() {
         component={ExamFormScreen}
         options={{ animation: 'fade_from_bottom' }}
       />
+      <Stack.Screen name="Search" component={SearchScreen} options={{ animation: 'fade' }} />
+      <Stack.Screen name="Vault" component={VaultScreen} />
       <Stack.Screen
-        name="Search"
-        component={SearchScreen}
-        options={{ animation: 'fade' }}
+        name="VaultForm"
+        component={VaultFormScreen}
+        options={{ animation: 'fade_from_bottom' }}
       />
       <Stack.Screen name="Profile" component={ProfileScreen} />
     </Stack.Navigator>
@@ -140,6 +145,12 @@ function AppStack() {
 export function RootNavigator() {
   const { isAuthenticated, isRestoring, isBiometricLocked } = useAuth();
   const { theme } = useTheme();
+
+  useEffect(() => {
+    if (!isRestoring) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [isRestoring]);
 
   const navTheme = {
     ...(theme.isDark ? DarkTheme : DefaultTheme),

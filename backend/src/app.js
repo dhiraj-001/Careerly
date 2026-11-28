@@ -16,6 +16,7 @@ import interviewRoutes from './modules/interviews/interview.routes.js';
 import noteRoutes from './modules/notes/note.routes.js';
 import opportunityRoutes from './modules/opportunities/opportunity.routes.js';
 import reminderRoutes from './modules/reminders/reminder.routes.js';
+import vaultRoutes from './modules/vault/vault.routes.js';
 import watchlistRoutes from './modules/watchlist/watchlist.routes.js';
 import { sendSuccess } from './utils/ApiResponse.js';
 
@@ -55,6 +56,7 @@ export function createApp() {
   app.use('/api/v1/interviews', interviewRoutes);
   app.use('/api/v1/notes', noteRoutes);
   app.use('/api/v1/exams', examRoutes);
+  app.use('/api/v1/vault', vaultRoutes);
   app.use('/api/v1/dashboard', dashboardRoutes);
 
   app.use(notFoundHandler);

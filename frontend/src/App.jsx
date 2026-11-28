@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -8,6 +9,8 @@ import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { useAppStateRefresh } from './hooks/useAppStateRefresh';
 import { useNotificationSync } from './hooks/useNotificationSync';
 import { RootNavigator } from './navigation/RootNavigator';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const queryClient = new QueryClient({
   defaultOptions: {

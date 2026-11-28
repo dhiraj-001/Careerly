@@ -6,6 +6,7 @@ import {
   Calendar,
   FileText,
   GraduationCap,
+  Link2,
   Plus,
   Search,
   User as UserIcon,
@@ -285,6 +286,36 @@ export function HomeScreen({ navigation }) {
                   <Text style={[typography.meta, { color: colors.textSecondary }]}>
                     Prep &amp; research
                   </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => navigation.navigate('Vault')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Links and Resumes"
+                  style={({ pressed }) => [
+                    styles.quickTileCard,
+                    theme.shadowCard,
+                    {
+                      width: '100%',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 12,
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                      borderRadius: radius.lg,
+                      opacity: pressed ? 0.9 : 1,
+                    },
+                  ]}
+                >
+                  <View style={[styles.quickIconBadge, { backgroundColor: colors.accentSoft, borderRadius: radius.md, marginBottom: 0 }]}>
+                    <Link2 size={19} color={colors.accent} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[typography.cardTitle, { color: colors.textPrimary }]}>Links &amp; Resumes</Text>
+                    <Text style={[typography.meta, { color: colors.textSecondary }]}>
+                      GitHub, LinkedIn, Portfolio &amp; Drive resumes (1-tap copy)
+                    </Text>
+                  </View>
                 </Pressable>
               </View>
             </View>

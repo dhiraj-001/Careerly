@@ -68,6 +68,13 @@ export const WATCH_STATUSES = [
   { value: 'CANCELLED', label: 'Cancelled' },
 ];
 
+export const VAULT_CATEGORIES = [
+  { value: 'PROFILE', label: 'Profile / Account' },
+  { value: 'RESUME', label: 'Resume' },
+  { value: 'DOCUMENT', label: 'Document' },
+  { value: 'OTHER', label: 'Pitch / Other' },
+];
+
 export const INTERVIEW_TYPES = [
   { value: 'PHONE', label: 'Phone' },
   { value: 'VIDEO', label: 'Video' },
