@@ -56,15 +56,37 @@ export async function authenticateWithBiometrics(promptMessage = 'Unlock Careerl
   }
 
   try {
-    const result = await LocalAuthentication.authenticateAsync({
+    // Primary: explicit biometric prompt (avoids Android BIOMETRIC_WEAK + DEVICE_CREDENTIAL OEM issues)
+    const primary = await LocalAuthentication.authenticateAsync({
+      promptMessage,
+      cancelLabel: 'Cancel',
+      disableDeviceFallback: true,
+      biometricsSecurityLevel: 'weak',
+    });
+
+    if (primary.success) {
+      return { success: true };
+    }
+
+    // Do not re-prompt if the user explicitly cancelled or another prompt is active
+    if (primary.error === 'user_cancel' || primary.error === 'system_cancel' || primary.error === 'app_cancel') {
+      return { success: false, error: primary.error, warning: primary.warning };
+    }
+
+    // Fallback: strong biometrics + device PIN/pattern/passcode
+    const fallback = await LocalAuthentication.authenticateAsync({
       promptMessage,
       fallbackLabel: 'Use device passcode',
-      cancelLabel: 'Cancel',
       disableDeviceFallback: false,
+      biometricsSecurityLevel: 'strong',
     });
-    return { success: Boolean(result.success), error: result.error };
+
+    return {
+      success: Boolean(fallback.success),
+      error: fallback.error,
+      warning: fallback.warning,
+    };
   } catch (err) {
     return { success: false, error: err?.message || 'Biometric authentication failed' };
   }
 }
-

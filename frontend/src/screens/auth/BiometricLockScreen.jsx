@@ -20,7 +20,12 @@ export function BiometricLockScreen() {
     try {
       const res = await unlockWithBiometrics();
       if (!res.success) {
-        setErrorMsg('Authentication cancelled or failed. Try again.');
+        setErrorMsg(
+          res.warning ||
+            (res.error && res.error !== 'user_cancel'
+              ? `Authentication failed (${res.error}). Tap Unlock to try again.`
+              : 'Authentication cancelled. Tap Unlock to try again.')
+        );
       }
     } finally {
       setUnlocking(false);
@@ -28,7 +33,11 @@ export function BiometricLockScreen() {
   };
 
   useEffect(() => {
-    handleUnlock();
+    // Wait briefly so Android FragmentActivity is fully resumed before BiometricPrompt opens
+    const timer = setTimeout(() => {
+      handleUnlock();
+    }, 350);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

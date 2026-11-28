@@ -267,7 +267,10 @@ export function ProfileScreen({ navigation }) {
                   if (next) {
                     const check = await authenticateWithBiometrics(`Enable ${bioLabel} for Careerly`);
                     if (!check.success) {
-                      setBioMsg('Biometric verification cancelled.');
+                      setBioMsg(
+                        check.warning ||
+                          (check.error ? `Verification failed (${check.error}).` : 'Biometric verification cancelled.')
+                      );
                       return;
                     }
                   }
