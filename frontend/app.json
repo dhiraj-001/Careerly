@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Career Tracker",
+    "name": "Careerly",
     "slug": "career-tracker-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F6F7F9"
+      "backgroundColor": "#010414"
     },
     "ios": {
       "supportsTablet": true,
@@ -20,7 +20,7 @@
       "package": "com.careertracker.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#F6F7F9"
+        "backgroundColor": "#010414"
       }
     },
     "web": {
@@ -28,7 +28,19 @@
     },
     "plugins": [
       "expo-secure-store",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-notifications",
+        {
+          "color": "#5968D8"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Careerly to use Face ID to unlock your account."
+        }
+      ]
     ],
     "extra": {
       "eas": {

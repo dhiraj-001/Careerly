@@ -1,5 +1,6 @@
 import { addDays, getTimezoneDayBounds } from '../../utils/date.js';
 import { Application, APPLICATION_STATUSES } from '../applications/application.model.js';
+import { Exam } from '../exams/exam.model.js';
 import { Interview } from '../interviews/interview.model.js';
 import {
   Opportunity,
@@ -44,6 +45,8 @@ export async function getDashboardSummary(user) {
     recentlyUpdatedApplications,
     upcomingInterviews,
     upcomingWatches,
+    upcomingExamsCount,
+    upcomingExams,
   ] = await Promise.all([
     Opportunity.aggregate([
       { $match: { owner: ownerId } },
@@ -121,6 +124,20 @@ export async function getDashboardSummary(user) {
       .limit(5)
       .select('companyName roleOrDepartment expectedAdDate reminderDate careersPageUrl')
       .lean(),
+    Exam.countDocuments({
+      owner: ownerId,
+      status: { $in: ['PLANNED', 'APPLIED', 'ADMIT_CARD_OUT'] },
+      examDate: { $ne: null, $gte: now },
+    }),
+    Exam.find({
+      owner: ownerId,
+      status: { $in: ['PLANNED', 'APPLIED', 'ADMIT_CARD_OUT'] },
+      examDate: { $ne: null, $gte: now },
+    })
+      .sort({ examDate: 1 })
+      .limit(5)
+      .select('examName conductingBody examDate examDateIsDateOnly status registrationNumber syllabusTopics')
+      .lean(),
   ]);
 
   const opportunitiesByStatus = toCountMap(OPPORTUNITY_STATUSES, oppByStatusRaw);
@@ -143,6 +160,7 @@ export async function getDashboardSummary(user) {
       upcomingInterviews: upcomingInterviewsCount,
       followUpsDue: followUpsDueCount,
       activeCompanyWatches: activeWatchesCount,
+      upcomingExams: upcomingExamsCount,
     },
     opportunitiesByStatus,
     opportunitiesByType,
@@ -151,6 +169,7 @@ export async function getDashboardSummary(user) {
     recentlyUpdatedApplications,
     upcomingInterviews,
     upcomingWatches,
+    upcomingExams,
   };
 }
 

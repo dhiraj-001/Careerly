@@ -76,7 +76,7 @@ export function SearchScreen({ navigation }) {
         {!enabled ? (
           <EmptyState
             icon={<Search size={20} color={colors.accent} />}
-            title="Search your career tracker"
+            title="Search Careerly"
             description="Type at least 2 characters to search across opportunities, applications, watchlist, and notes."
           />
         ) : isLoading ? (

@@ -1,11 +1,13 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Bookmark, Plus, SlidersHorizontal } from 'lucide-react-native';
+import { Bookmark, Building2, Plus, SlidersHorizontal } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as opportunitiesApi from '../../api/opportunities.api';
+import * as watchlistApi from '../../api/watchlist.api';
 import { AppHeader } from '../../components/AppHeader';
 import { BottomSheet } from '../../components/BottomSheet';
 import { IconButton, PrimaryButton, SecondaryButton } from '../../components/Buttons';
+import { CompanyWatchCard } from '../../components/CompanyWatchCard';
 import { EmptyState } from '../../components/EmptyState';
 import { ErrorState } from '../../components/ErrorState';
 import { FilterChip } from '../../components/FilterChip';
@@ -18,6 +20,7 @@ import {
   OPPORTUNITY_STATUSES,
   OPPORTUNITY_TYPES,
   PRIORITIES,
+  WATCH_STATUSES,
   WORK_MODES,
 } from '../../constants/enums';
 import { useAuth } from '../../context/AuthContext';
@@ -35,8 +38,9 @@ export function OpportunitiesScreen({ navigation }) {
   const { user } = useAuth();
   const { theme } = useTheme();
   const queryClient = useQueryClient();
-  const { colors, spacing } = theme;
+  const { colors, spacing, radius, typography } = theme;
 
+  const [sectionTab, setSectionTab] = useState('OPPORTUNITIES'); // 'OPPORTUNITIES' | 'WATCHLIST'
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search.trim(), 350);
 
@@ -48,11 +52,12 @@ export function OpportunitiesScreen({ navigation }) {
     isBookmarked: undefined,
     sortKey: 'createdAt:desc',
   });
+  const [watchStatusFilter, setWatchStatusFilter] = useState('ACTIVE');
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
 
   const [sortBy, sortOrder] = filters.sortKey.split(':');
 
-  const queryParams = useMemo(() => {
+  const oppQueryParams = useMemo(() => {
     const p = { sortBy, sortOrder, limit: 15 };
     if (debouncedSearch) p.search = debouncedSearch;
     if (filters.opportunityType) p.opportunityType = filters.opportunityType;
@@ -63,11 +68,32 @@ export function OpportunitiesScreen({ navigation }) {
     return p;
   }, [debouncedSearch, filters, sortBy, sortOrder]);
 
+  const watchQueryParams = useMemo(() => {
+    const p = { sortBy: 'reminderDate', sortOrder: 'asc', limit: 15 };
+    if (debouncedSearch) p.search = debouncedSearch;
+    if (watchStatusFilter) p.status = watchStatusFilter;
+    return p;
+  }, [debouncedSearch, watchStatusFilter]);
+
   const oppsQuery = useInfiniteQuery({
-    queryKey: ['opportunities', 'list', queryParams],
+    queryKey: ['opportunities', 'list', oppQueryParams],
     queryFn: ({ pageParam = 1 }) =>
-      opportunitiesApi.listOpportunities({ ...queryParams, page: pageParam }),
+      opportunitiesApi.listOpportunities({ ...oppQueryParams, page: pageParam }),
     initialPageParam: 1,
+    enabled: sectionTab === 'OPPORTUNITIES',
+    getNextPageParam: (lastPage) => {
+      const meta = lastPage?.meta;
+      if (!meta || meta.page >= meta.totalPages) return undefined;
+      return meta.page + 1;
+    },
+  });
+
+  const watchQuery = useInfiniteQuery({
+    queryKey: ['watches', 'list', watchQueryParams],
+    queryFn: ({ pageParam = 1 }) =>
+      watchlistApi.listWatches({ ...watchQueryParams, page: pageParam }),
+    initialPageParam: 1,
+    enabled: sectionTab === 'WATCHLIST',
     getNextPageParam: (lastPage) => {
       const meta = lastPage?.meta;
       if (!meta || meta.page >= meta.totalPages) return undefined;
@@ -82,9 +108,22 @@ export function OpportunitiesScreen({ navigation }) {
     },
   });
 
-  const items = useMemo(
+  const checkWatchMutation = useMutation({
+    mutationFn: (id) => watchlistApi.checkWatch(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['watches'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+
+  const oppItems = useMemo(
     () => oppsQuery.data?.pages.flatMap((p) => p?.items || []) || [],
     [oppsQuery.data]
+  );
+
+  const watchItems = useMemo(
+    () => watchQuery.data?.pages.flatMap((p) => p?.items || []) || [],
+    [watchQuery.data]
   );
 
   const activeFilterCount = [
@@ -111,78 +150,234 @@ export function OpportunitiesScreen({ navigation }) {
     <ScreenContainer>
       <AppHeader
         title="Opportunities"
-        subtitle="Saved ads to review or apply later"
+        subtitle={
+          sectionTab === 'OPPORTUNITIES'
+            ? 'Saved ads to review or apply later'
+            : 'Companies to watch for future ads'
+        }
         rightAction={
           <>
+            {sectionTab === 'OPPORTUNITIES' ? (
+              <IconButton
+                accessibilityLabel="Filter opportunities"
+                icon={
+                  <SlidersHorizontal
+                    size={18}
+                    color={activeFilterCount > 0 ? colors.accent : colors.textPrimary}
+                  />
+                }
+                onPress={() => setFilterSheetOpen(true)}
+              />
+            ) : null}
             <IconButton
-              accessibilityLabel="Filter opportunities"
-              icon={<SlidersHorizontal size={18} color={activeFilterCount > 0 ? colors.accent : colors.textPrimary} />}
-              onPress={() => setFilterSheetOpen(true)}
-            />
-            <IconButton
-              accessibilityLabel="Add opportunity"
+              accessibilityLabel={
+                sectionTab === 'OPPORTUNITIES' ? 'Add opportunity' : 'Add company watch'
+              }
               icon={<Plus size={20} color={colors.accent} />}
-              onPress={() => navigation.navigate('OpportunityForm')}
+              onPress={() =>
+                navigation.navigate(sectionTab === 'OPPORTUNITIES' ? 'OpportunityForm' : 'WatchForm')
+              }
             />
           </>
         }
       />
 
+      {/* Secondary Segmented Tab: Saved Roles vs Watchlist */}
+      <View style={{ paddingHorizontal: spacing.base, marginBottom: spacing.sm }}>
+        <View
+          style={[
+            styles.segmentedBar,
+            {
+              backgroundColor: colors.backgroundSecondary,
+              borderColor: colors.border,
+              borderRadius: radius.md,
+            },
+          ]}
+        >
+          <Pressable
+            onPress={() => setSectionTab('OPPORTUNITIES')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: sectionTab === 'OPPORTUNITIES' }}
+            style={[
+              styles.segmentBtn,
+              {
+                borderRadius: radius.sm,
+                backgroundColor: sectionTab === 'OPPORTUNITIES' ? colors.surface : 'transparent',
+              },
+            ]}
+          >
+            <Text
+              style={[
+                typography.bodySmall,
+                {
+                  fontWeight: '600',
+                  color: sectionTab === 'OPPORTUNITIES' ? colors.accent : colors.textSecondary,
+                },
+              ]}
+            >
+              Saved Roles
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setSectionTab('WATCHLIST')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: sectionTab === 'WATCHLIST' }}
+            style={[
+              styles.segmentBtn,
+              {
+                borderRadius: radius.sm,
+                backgroundColor: sectionTab === 'WATCHLIST' ? colors.surface : 'transparent',
+              },
+            ]}
+          >
+            <Text
+              style={[
+                typography.bodySmall,
+                {
+                  fontWeight: '600',
+                  color: sectionTab === 'WATCHLIST' ? colors.accent : colors.textSecondary,
+                },
+              ]}
+            >
+              Watchlist
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
       <View style={{ paddingHorizontal: spacing.base, gap: spacing.sm }}>
         <SearchBar
           value={search}
           onChangeText={setSearch}
-          placeholder="Search title, company, tags..."
+          placeholder={
+            sectionTab === 'OPPORTUNITIES'
+              ? 'Search title, company, tags...'
+              : 'Search watched company, role...'
+          }
         />
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
-          <FilterChip
-            label="All"
-            active={activeFilterCount === 0}
-            onPress={clearFilters}
-          />
-          <FilterChip
-            label="Bookmarked"
-            active={filters.isBookmarked === true}
-            onPress={() =>
-              setFilters((f) => ({
-                ...f,
-                isBookmarked: f.isBookmarked === true ? undefined : true,
-              }))
-            }
-          />
-          <FilterChip
-            label="Internships"
-            active={filters.opportunityType === 'INTERNSHIP'}
-            onPress={() =>
-              setFilters((f) => ({
-                ...f,
-                opportunityType: f.opportunityType === 'INTERNSHIP' ? undefined : 'INTERNSHIP',
-              }))
-            }
-          />
-          <FilterChip
-            label="Jobs"
-            active={filters.opportunityType === 'JOB'}
-            onPress={() =>
-              setFilters((f) => ({
-                ...f,
-                opportunityType: f.opportunityType === 'JOB' ? undefined : 'JOB',
-              }))
-            }
-          />
-        </ScrollView>
+        {sectionTab === 'OPPORTUNITIES' ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
+            <FilterChip label="All" active={activeFilterCount === 0} onPress={clearFilters} />
+            <FilterChip
+              label="Bookmarked"
+              active={filters.isBookmarked === true}
+              onPress={() =>
+                setFilters((f) => ({
+                  ...f,
+                  isBookmarked: f.isBookmarked === true ? undefined : true,
+                }))
+              }
+            />
+            <FilterChip
+              label="Internships"
+              active={filters.opportunityType === 'INTERNSHIP'}
+              onPress={() =>
+                setFilters((f) => ({
+                  ...f,
+                  opportunityType: f.opportunityType === 'INTERNSHIP' ? undefined : 'INTERNSHIP',
+                }))
+              }
+            />
+            <FilterChip
+              label="Jobs"
+              active={filters.opportunityType === 'JOB'}
+              onPress={() =>
+                setFilters((f) => ({
+                  ...f,
+                  opportunityType: f.opportunityType === 'JOB' ? undefined : 'JOB',
+                }))
+              }
+            />
+          </ScrollView>
+        ) : (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
+            <FilterChip
+              label="All"
+              active={watchStatusFilter === ''}
+              onPress={() => setWatchStatusFilter('')}
+            />
+            {WATCH_STATUSES.map((s) => (
+              <FilterChip
+                key={s.value}
+                label={s.label}
+                active={watchStatusFilter === s.value}
+                onPress={() => setWatchStatusFilter((prev) => (prev === s.value ? '' : s.value))}
+              />
+            ))}
+          </ScrollView>
+        )}
       </View>
 
-      {oppsQuery.isLoading ? (
-        <LoadingSkeleton count={4} style={{ padding: spacing.base }} />
-      ) : oppsQuery.isError ? (
+      {sectionTab === 'OPPORTUNITIES' ? (
+        oppsQuery.isLoading ? (
+          <LoadingSkeleton count={4} style={{ padding: spacing.base }} />
+        ) : oppsQuery.isError ? (
+          <View style={{ padding: spacing.base }}>
+            <ErrorState message={oppsQuery.error?.message} onRetry={() => oppsQuery.refetch()} />
+          </View>
+        ) : (
+          <FlatList
+            data={oppItems}
+            keyExtractor={(item) => item._id}
+            contentContainerStyle={{
+              padding: spacing.base,
+              paddingBottom: 112,
+              gap: spacing.sm,
+            }}
+            refreshControl={
+              <RefreshControl
+                refreshing={oppsQuery.isRefetching && !oppsQuery.isFetchingNextPage}
+                onRefresh={() => oppsQuery.refetch()}
+              />
+            }
+            onEndReached={() => {
+              if (oppsQuery.hasNextPage && !oppsQuery.isFetchingNextPage) {
+                oppsQuery.fetchNextPage();
+              }
+            }}
+            onEndReachedThreshold={0.4}
+            renderItem={({ item }) => (
+              <OpportunityCard
+                item={item}
+                timeZone={user?.timezone}
+                onPress={() => navigation.navigate('OpportunityDetail', { id: item._id })}
+                onToggleBookmark={(opp) =>
+                  bookmarkMutation.mutate({ id: opp._id, next: !opp.isBookmarked })
+                }
+              />
+            )}
+            ListEmptyComponent={
+              <EmptyState
+                icon={<Bookmark size={20} color={colors.accent} />}
+                title="No saved opportunities yet"
+                description={
+                  activeFilterCount > 0 || debouncedSearch
+                    ? 'Try clearing your search or filters.'
+                    : 'Save job or internship ads here without marking them as applied.'
+                }
+                actionLabel={
+                  activeFilterCount > 0 || debouncedSearch ? 'Clear Filters' : 'Add Opportunity'
+                }
+                onAction={
+                  activeFilterCount > 0 || debouncedSearch
+                    ? clearFilters
+                    : () => navigation.navigate('OpportunityForm')
+                }
+              />
+            }
+          />
+        )
+      ) : watchQuery.isLoading ? (
+        <LoadingSkeleton count={3} style={{ padding: spacing.base }} />
+      ) : watchQuery.isError ? (
         <View style={{ padding: spacing.base }}>
-          <ErrorState message={oppsQuery.error?.message} onRetry={() => oppsQuery.refetch()} />
+          <ErrorState message={watchQuery.error?.message} onRetry={() => watchQuery.refetch()} />
         </View>
       ) : (
         <FlatList
-          data={items}
+          data={watchItems}
           keyExtractor={(item) => item._id}
           contentContainerStyle={{
             padding: spacing.base,
@@ -191,41 +386,30 @@ export function OpportunitiesScreen({ navigation }) {
           }}
           refreshControl={
             <RefreshControl
-              refreshing={oppsQuery.isRefetching && !oppsQuery.isFetchingNextPage}
-              onRefresh={() => oppsQuery.refetch()}
+              refreshing={watchQuery.isRefetching && !watchQuery.isFetchingNextPage}
+              onRefresh={() => watchQuery.refetch()}
             />
           }
           onEndReached={() => {
-            if (oppsQuery.hasNextPage && !oppsQuery.isFetchingNextPage) {
-              oppsQuery.fetchNextPage();
+            if (watchQuery.hasNextPage && !watchQuery.isFetchingNextPage) {
+              watchQuery.fetchNextPage();
             }
           }}
-          onEndReachedThreshold={0.4}
           renderItem={({ item }) => (
-            <OpportunityCard
+            <CompanyWatchCard
               item={item}
               timeZone={user?.timezone}
-              onPress={() => navigation.navigate('OpportunityDetail', { id: item._id })}
-              onToggleBookmark={(opp) =>
-                bookmarkMutation.mutate({ id: opp._id, next: !opp.isBookmarked })
-              }
+              onPress={() => navigation.navigate('WatchForm', { watch: item })}
+              onMarkChecked={(w) => checkWatchMutation.mutate(w._id)}
             />
           )}
           ListEmptyComponent={
             <EmptyState
-              icon={<Bookmark size={20} color={colors.accent} />}
-              title="No saved opportunities yet"
-              description={
-                activeFilterCount > 0 || debouncedSearch
-                  ? 'Try clearing your search or filters.'
-                  : 'Save job or internship ads here without marking them as applied.'
-              }
-              actionLabel={activeFilterCount > 0 || debouncedSearch ? 'Clear Filters' : 'Add Opportunity'}
-              onAction={
-                activeFilterCount > 0 || debouncedSearch
-                  ? clearFilters
-                  : () => navigation.navigate('OpportunityForm')
-              }
+              icon={<Building2 size={20} color={colors.accent} />}
+              title="Your watchlist is empty"
+              description="Track companies that may publish jobs or internships in the future—even before an ad exists."
+              actionLabel="Add Company"
+              onAction={() => navigation.navigate('WatchForm')}
             />
           }
         />
@@ -289,6 +473,18 @@ export function OpportunitiesScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  segmentedBar: {
+    flexDirection: 'row',
+    borderWidth: 1,
+    padding: 4,
+    gap: 4,
+  },
+  segmentBtn: {
+    flex: 1,
+    minHeight: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   chipsRow: {
     gap: 8,
     paddingBottom: 4,
@@ -300,4 +496,3 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
 });
-

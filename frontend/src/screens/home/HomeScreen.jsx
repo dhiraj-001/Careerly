@@ -5,6 +5,7 @@ import {
   Building2,
   Calendar,
   FileText,
+  GraduationCap,
   Plus,
   Search,
   User as UserIcon,
@@ -20,6 +21,7 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { IconButton } from '../../components/Buttons';
 import { EmptyState } from '../../components/EmptyState';
 import { ErrorState } from '../../components/ErrorState';
+import { ExamCard } from '../../components/ExamCard';
 import { GlassCard } from '../../components/GlassCard';
 import { InterviewCard } from '../../components/InterviewCard';
 import { LoadingSkeleton } from '../../components/LoadingSkeleton';
@@ -82,12 +84,16 @@ export function HomeScreen({ navigation }) {
   const upcomingReminders = upcomingRemindersQuery.data?.items || [];
   const upcomingDeadlines = upcomingDeadlinesQuery.data?.items || [];
   const upcomingInterviews = summary?.upcomingInterviews || [];
+  const upcomingExams = summary?.upcomingExams || [];
   const recentOpportunities = summary?.recentlyAddedOpportunities || [];
 
   const hasAttentionItems =
     overdueReminders.length > 0 || overdueDeadlines.length > 0 || (counts.followUpsDue || 0) > 0;
   const hasUpcomingItems =
-    upcomingReminders.length > 0 || upcomingDeadlines.length > 0 || upcomingInterviews.length > 0;
+    upcomingReminders.length > 0 ||
+    upcomingDeadlines.length > 0 ||
+    upcomingInterviews.length > 0 ||
+    upcomingExams.length > 0;
 
   return (
     <ScreenContainer>
@@ -179,42 +185,108 @@ export function HomeScreen({ navigation }) {
               </View>
             </GlassCard>
 
-            {/* Quick Navigation Strip to Secondary Modules */}
-            <View style={[styles.quickNavRow, { marginTop: spacing.md }]}>
-              <Pressable
-                onPress={() => navigation.navigate('Watchlist')}
-                style={[
-                  styles.quickNavTile,
-                  { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md },
-                ]}
-              >
-                <Building2 size={16} color={colors.accent} />
-                <Text style={[typography.meta, { color: colors.textPrimary }]}>
-                  Watchlist ({counts.activeCompanyWatches ?? 0})
-                </Text>
-              </Pressable>
+            {/* Highlighted Quick Access Grid */}
+            <View style={{ marginTop: spacing.lg }}>
+              <Text style={[typography.sectionHeading, { color: colors.textPrimary, marginBottom: spacing.sm }]}>
+                Track &amp; Prepare
+              </Text>
+              <View style={styles.quickGrid}>
+                <Pressable
+                  onPress={() => navigation.navigate('Exams')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Applied Exams"
+                  style={({ pressed }) => [
+                    styles.quickTileCard,
+                    theme.shadowCard,
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                      borderRadius: radius.lg,
+                      opacity: pressed ? 0.9 : 1,
+                    },
+                  ]}
+                >
+                  <View style={[styles.quickIconBadge, { backgroundColor: colors.accentSoft, borderRadius: radius.md }]}>
+                    <GraduationCap size={19} color={colors.accent} />
+                  </View>
+                  <Text style={[typography.cardTitle, { color: colors.textPrimary }]}>Applied Exams</Text>
+                  <Text style={[typography.meta, { color: colors.accent }]}>
+                    {counts.upcomingExams ?? 0} upcoming
+                  </Text>
+                </Pressable>
 
-              <Pressable
-                onPress={() => navigation.navigate('Interviews')}
-                style={[
-                  styles.quickNavTile,
-                  { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md },
-                ]}
-              >
-                <Video size={16} color={colors.success} />
-                <Text style={[typography.meta, { color: colors.textPrimary }]}>Interviews</Text>
-              </Pressable>
+                <Pressable
+                  onPress={() => navigation.navigate('Watchlist')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Company Watchlist"
+                  style={({ pressed }) => [
+                    styles.quickTileCard,
+                    theme.shadowCard,
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                      borderRadius: radius.lg,
+                      opacity: pressed ? 0.9 : 1,
+                    },
+                  ]}
+                >
+                  <View style={[styles.quickIconBadge, { backgroundColor: colors.accentSoft, borderRadius: radius.md }]}>
+                    <Building2 size={19} color={colors.accent} />
+                  </View>
+                  <Text style={[typography.cardTitle, { color: colors.textPrimary }]}>Watchlist</Text>
+                  <Text style={[typography.meta, { color: colors.textSecondary }]}>
+                    {counts.activeCompanyWatches ?? 0} companies
+                  </Text>
+                </Pressable>
 
-              <Pressable
-                onPress={() => navigation.navigate('Notes')}
-                style={[
-                  styles.quickNavTile,
-                  { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md },
-                ]}
-              >
-                <FileText size={16} color={colors.warning} />
-                <Text style={[typography.meta, { color: colors.textPrimary }]}>Notes</Text>
-              </Pressable>
+                <Pressable
+                  onPress={() => navigation.navigate('Interviews')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Interviews"
+                  style={({ pressed }) => [
+                    styles.quickTileCard,
+                    theme.shadowCard,
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                      borderRadius: radius.lg,
+                      opacity: pressed ? 0.9 : 1,
+                    },
+                  ]}
+                >
+                  <View style={[styles.quickIconBadge, { backgroundColor: colors.successSoft, borderRadius: radius.md }]}>
+                    <Video size={19} color={colors.success} />
+                  </View>
+                  <Text style={[typography.cardTitle, { color: colors.textPrimary }]}>Interviews</Text>
+                  <Text style={[typography.meta, { color: colors.success }]}>
+                    {counts.upcomingInterviews ?? 0} scheduled
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => navigation.navigate('Notes')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Notes"
+                  style={({ pressed }) => [
+                    styles.quickTileCard,
+                    theme.shadowCard,
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                      borderRadius: radius.lg,
+                      opacity: pressed ? 0.9 : 1,
+                    },
+                  ]}
+                >
+                  <View style={[styles.quickIconBadge, { backgroundColor: colors.warningSoft, borderRadius: radius.md }]}>
+                    <FileText size={19} color={colors.warning} />
+                  </View>
+                  <Text style={[typography.cardTitle, { color: colors.textPrimary }]}>Notes</Text>
+                  <Text style={[typography.meta, { color: colors.textSecondary }]}>
+                    Prep &amp; research
+                  </Text>
+                </Pressable>
+              </View>
             </View>
 
             {/* Needs Attention */}
@@ -265,6 +337,14 @@ export function HomeScreen({ navigation }) {
                 />
               ) : (
                 <View style={{ gap: spacing.sm }}>
+                  {upcomingExams.map((exam) => (
+                    <ExamCard
+                      key={exam._id}
+                      item={exam}
+                      timeZone={user?.timezone}
+                      onPress={() => navigation.navigate('ExamForm', { exam })}
+                    />
+                  ))}
                   {upcomingInterviews.map((iv) => (
                     <InterviewCard
                       key={iv._id}
@@ -371,6 +451,22 @@ export function HomeScreen({ navigation }) {
           <Pressable
             onPress={() => {
               setQuickAddOpen(false);
+              navigation.navigate('ExamForm');
+            }}
+            style={[styles.quickAddRow, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md }]}
+          >
+            <GraduationCap size={18} color={colors.accent} />
+            <View style={{ flex: 1 }}>
+              <Text style={[typography.cardTitle, { color: colors.textPrimary }]}>Add Applied Exam</Text>
+              <Text style={[typography.meta, { color: colors.textSecondary }]}>
+                Record exam date, syllabus &amp; preparation notes
+              </Text>
+            </View>
+          </Pressable>
+
+          <Pressable
+            onPress={() => {
+              setQuickAddOpen(false);
               navigation.navigate('WatchForm');
             }}
             style={[styles.quickAddRow, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md }]}
@@ -422,19 +518,23 @@ const styles = StyleSheet.create({
     width: 1,
     height: 32,
   },
-  quickNavRow: {
+  quickGrid: {
     flexDirection: 'row',
-    gap: 8,
+    flexWrap: 'wrap',
+    gap: 10,
   },
-  quickNavTile: {
-    flex: 1,
-    minHeight: 44,
+  quickTileCard: {
+    width: '48.3%',
     borderWidth: 1,
-    flexDirection: 'row',
+    padding: 14,
+    gap: 4,
+  },
+  quickIconBadge: {
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: 8,
+    marginBottom: 6,
   },
   sectionRow: {
     flexDirection: 'row',

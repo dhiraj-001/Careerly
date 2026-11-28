@@ -1,4 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, waitFor } from '@testing-library/react-native';
+import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
 import React from 'react';
 import { Text, Pressable, View } from 'react-native';
@@ -19,6 +21,7 @@ describe('Authentication', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     SecureStore.__store.clear();
+    AsyncStorage.__store.clear();
   });
 
   it('validates login inputs and submits normalized email', async () => {
@@ -99,6 +102,43 @@ describe('Authentication', () => {
       expect(getByText('LoggedOut')).toBeTruthy();
     });
     expect(SecureStore.__store.size).toBe(0);
+  });
+
+  it('keeps cached login state on transient network error and supports biometric unlock', async () => {
+    SecureStore.__store.set('ct_access_token', 'stored-access');
+    SecureStore.__store.set('ct_biometric_lock_enabled', 'true');
+    AsyncStorage.__store.set(
+      'ct_cached_user',
+      JSON.stringify({ _id: 'u1', name: 'Dhiraj', email: 'dhiraj@example.com' })
+    );
+    authApi.getMe.mockRejectedValue({ isNetworkError: true, status: 0 });
+    LocalAuthentication.authenticateAsync.mockResolvedValue({ success: true });
+
+    function BioProbe() {
+      const { user, isRestoring, isBiometricLocked, unlockWithBiometrics } = useAuth();
+      if (isRestoring) return <Text>Restoring</Text>;
+      return (
+        <View>
+          <Text>{user ? user.email : 'LoggedOut'}</Text>
+          <Text>{isBiometricLocked ? 'Locked' : 'Unlocked'}</Text>
+          <Pressable onPress={unlockWithBiometrics}>
+            <Text>Unlock</Text>
+          </Pressable>
+        </View>
+      );
+    }
+
+    const { getByText } = renderWithProviders(<BioProbe />, { withAuth: true });
+
+    await waitFor(() => {
+      expect(getByText('dhiraj@example.com')).toBeTruthy();
+      expect(getByText('Locked')).toBeTruthy();
+    });
+
+    fireEvent.press(getByText('Unlock'));
+    await waitFor(() => {
+      expect(getByText('Unlocked')).toBeTruthy();
+    });
   });
 });
 

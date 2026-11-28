@@ -9,10 +9,13 @@ import { useTheme } from '../context/ThemeContext';
 import { ApplicationDetailScreen } from '../screens/applications/ApplicationDetailScreen';
 import { ApplicationFormScreen } from '../screens/applications/ApplicationFormScreen';
 import { ApplicationsScreen } from '../screens/applications/ApplicationsScreen';
+import { BiometricLockScreen } from '../screens/auth/BiometricLockScreen';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { RegisterScreen } from '../screens/auth/RegisterScreen';
 import { HomeScreen } from '../screens/home/HomeScreen';
 import { SearchScreen } from '../screens/home/SearchScreen';
+import { ExamFormScreen } from '../screens/exams/ExamFormScreen';
+import { ExamsScreen } from '../screens/exams/ExamsScreen';
 import { InterviewFormScreen } from '../screens/interviews/InterviewFormScreen';
 import { InterviewsScreen } from '../screens/interviews/InterviewsScreen';
 import { NoteFormScreen } from '../screens/notes/NoteFormScreen';
@@ -118,6 +121,12 @@ function AppStack() {
         component={NoteFormScreen}
         options={{ animation: 'fade_from_bottom' }}
       />
+      <Stack.Screen name="Exams" component={ExamsScreen} />
+      <Stack.Screen
+        name="ExamForm"
+        component={ExamFormScreen}
+        options={{ animation: 'fade_from_bottom' }}
+      />
       <Stack.Screen
         name="Search"
         component={SearchScreen}
@@ -129,7 +138,7 @@ function AppStack() {
 }
 
 export function RootNavigator() {
-  const { isAuthenticated, isRestoring } = useAuth();
+  const { isAuthenticated, isRestoring, isBiometricLocked } = useAuth();
   const { theme } = useTheme();
 
   const navTheme = {
@@ -161,7 +170,13 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer theme={navTheme}>
-      {isAuthenticated ? <AppStack /> : <AuthStack />}
+      {!isAuthenticated ? (
+        <AuthStack />
+      ) : isBiometricLocked ? (
+        <BiometricLockScreen />
+      ) : (
+        <AppStack />
+      )}
     </NavigationContainer>
   );
 }

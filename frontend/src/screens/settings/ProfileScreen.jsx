@@ -1,9 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { LogOut } from 'lucide-react-native';
-import React, { useState } from 'react';
+import { Bell, Fingerprint, LogOut } from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { z } from 'zod';
 import * as authApi from '../../api/auth.api';
 import { AppHeader } from '../../components/AppHeader';
@@ -15,6 +15,18 @@ import { GlassCard } from '../../components/GlassCard';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import {
+  authenticateWithBiometrics,
+  getBiometricAvailability,
+  isBiometricLockEnabled,
+  setBiometricLockEnabled,
+} from '../../services/biometricService';
+import {
+  isNotificationsEnabled,
+  requestNotificationPermissions,
+  sendTestNotification,
+  setNotificationsEnabled,
+} from '../../services/notificationService';
 import { joinCommaSeparatedList, parseCommaSeparatedList } from '../../utils/format';
 
 const profileSchema = z.object({
@@ -45,6 +57,23 @@ export function ProfileScreen({ navigation }) {
   const [pwMsg, setPwMsg] = useState('');
   const [pwErr, setPwErr] = useState('');
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [notifEnabled, setNotifEnabled] = useState(true);
+  const [notifMsg, setNotifMsg] = useState('');
+  const [bioAvailable, setBioAvailable] = useState(false);
+  const [bioLabel, setBioLabel] = useState('Biometrics');
+  const [bioEnabled, setBioEnabled] = useState(false);
+  const [bioMsg, setBioMsg] = useState('');
+
+  useEffect(() => {
+    isNotificationsEnabled().then(setNotifEnabled).catch(() => {});
+    getBiometricAvailability()
+      .then(({ available, label }) => {
+        setBioAvailable(available);
+        setBioLabel(label);
+      })
+      .catch(() => {});
+    isBiometricLockEnabled().then(setBioEnabled).catch(() => {});
+  }, []);
 
   const profileForm = useForm({
     resolver: zodResolver(profileSchema),
@@ -136,6 +165,122 @@ export function ProfileScreen({ navigation }) {
                 style={{ flex: 1 }}
               />
             ))}
+          </View>
+        </View>
+
+        {/* Notifications */}
+        <View>
+          <Text style={[typography.sectionHeading, { color: colors.textPrimary, marginBottom: spacing.sm }]}>
+            Notifications
+          </Text>
+          <View
+            style={[
+              styles.notifCard,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderRadius: radius.md,
+                padding: spacing.base,
+                gap: spacing.sm,
+              },
+            ]}
+          >
+            <View style={styles.notifRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={[typography.body, { color: colors.textPrimary, fontWeight: '600' }]}>
+                  Reminder &amp; Exam Alerts
+                </Text>
+                <Text style={[typography.meta, { color: colors.textSecondary }]}>
+                  Schedules local device notifications for reminders, exams (24h prior), and interviews (1h prior).
+                </Text>
+              </View>
+              <Switch
+                value={notifEnabled}
+                onValueChange={async (next) => {
+                  setNotifMsg('');
+                  if (next) {
+                    const perm = await requestNotificationPermissions();
+                    if (!perm.granted) {
+                      setNotifMsg('Notification permission denied in system settings.');
+                      return;
+                    }
+                  }
+                  await setNotificationsEnabled(next);
+                  setNotifEnabled(next);
+                  setNotifMsg(next ? 'Notifications enabled.' : 'Notifications paused.');
+                }}
+                trackColor={{ false: colors.border, true: colors.accent }}
+              />
+            </View>
+            {notifMsg ? (
+              <Text style={[typography.meta, { color: colors.accent }]}>{notifMsg}</Text>
+            ) : null}
+            <SecondaryButton
+              title="Send Test Notification"
+              icon={<Bell size={15} color={colors.textPrimary} />}
+              onPress={async () => {
+                const res = await sendTestNotification();
+                setNotifMsg(
+                  res.ok
+                    ? 'Test notification scheduled (fires in ~2 seconds).'
+                    : 'Please allow notification permissions in device settings.'
+                );
+              }}
+            />
+          </View>
+        </View>
+
+        {/* Biometric Security */}
+        <View>
+          <Text style={[typography.sectionHeading, { color: colors.textPrimary, marginBottom: spacing.sm }]}>
+            Security
+          </Text>
+          <View
+            style={[
+              styles.notifCard,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderRadius: radius.md,
+                padding: spacing.base,
+                gap: spacing.sm,
+              },
+            ]}
+          >
+            <View style={styles.notifRow}>
+              <Fingerprint size={20} color={colors.accent} />
+              <View style={{ flex: 1 }}>
+                <Text style={[typography.body, { color: colors.textPrimary, fontWeight: '600' }]}>
+                  {bioLabel} Lock
+                </Text>
+                <Text style={[typography.meta, { color: colors.textSecondary }]}>
+                  {bioAvailable
+                    ? `Require ${bioLabel} when opening Careerly.`
+                    : 'No biometric hardware or enrolled fingerprint/face found on this device.'}
+                </Text>
+              </View>
+              <Switch
+                value={bioEnabled}
+                disabled={!bioAvailable}
+                onValueChange={async (next) => {
+                  setBioMsg('');
+                  if (next) {
+                    const check = await authenticateWithBiometrics(`Enable ${bioLabel} for Careerly`);
+                    if (!check.success) {
+                      setBioMsg('Biometric verification cancelled.');
+                      return;
+                    }
+                  }
+                  await setBiometricLockEnabled(next);
+                  setBioEnabled(next);
+                  setBioMsg(next ? `${bioLabel} lock enabled.` : `${bioLabel} lock disabled.`);
+                }}
+                trackColor={{ false: colors.border, true: colors.accent }}
+              />
+            </View>
+            {bioMsg ? (
+              <Text style={[typography.meta, { color: colors.accent }]}>{bioMsg}</Text>
+            ) : null}
           </View>
         </View>
 
@@ -293,7 +438,7 @@ export function ProfileScreen({ navigation }) {
       <ConfirmDialog
         visible={logoutOpen}
         title="Sign Out"
-        message="You will need to sign in again to access your Career Tracker."
+        message="You will need to sign in again to access Careerly."
         confirmLabel="Sign Out"
         onCancel={() => setLogoutOpen(false)}
         onConfirm={() => {
@@ -309,6 +454,15 @@ const styles = StyleSheet.create({
   themeRow: {
     flexDirection: 'row',
     gap: 8,
+  },
+  notifCard: {
+    borderWidth: 1,
+  },
+  notifRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
   },
 });
 

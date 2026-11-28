@@ -14,6 +14,26 @@ jest.mock('lucide-react-native', () => {
   );
 });
 
+jest.mock('expo-local-authentication', () => ({
+  hasHardwareAsync: jest.fn(async () => true),
+  isEnrolledAsync: jest.fn(async () => true),
+  supportedAuthenticationTypesAsync: jest.fn(async () => [1]),
+  authenticateAsync: jest.fn(async () => ({ success: true })),
+  AuthenticationType: { FINGERPRINT: 1, FACIAL_RECOGNITION: 2 },
+}));
+
+jest.mock('expo-notifications', () => ({
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn(async () => {}),
+  getPermissionsAsync: jest.fn(async () => ({ granted: true, status: 'granted', canAskAgain: true })),
+  requestPermissionsAsync: jest.fn(async () => ({ granted: true, status: 'granted', canAskAgain: true })),
+  cancelAllScheduledNotificationsAsync: jest.fn(async () => {}),
+  scheduleNotificationAsync: jest.fn(async () => 'notif-id-1'),
+  AndroidImportance: { HIGH: 4 },
+  IosAuthorizationStatus: { PROVISIONAL: 3 },
+  SchedulableTriggerInputTypes: { DATE: 'date', TIME_INTERVAL: 'timeInterval' },
+}));
+
 jest.mock('expo-secure-store', () => {
   const store = new Map();
   return {
@@ -28,11 +48,19 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
-jest.mock('@react-native-async-storage/async-storage', () => ({
-  getItem: jest.fn(async () => null),
-  setItem: jest.fn(async () => {}),
-  removeItem: jest.fn(async () => {}),
-}));
+jest.mock('@react-native-async-storage/async-storage', () => {
+  const store = new Map();
+  return {
+    getItem: jest.fn(async (k) => (store.has(k) ? store.get(k) : null)),
+    setItem: jest.fn(async (k, v) => {
+      store.set(k, v);
+    }),
+    removeItem: jest.fn(async (k) => {
+      store.delete(k);
+    }),
+    __store: store,
+  };
+});
 
 jest.mock('expo-blur', () => {
   const React = require('react');

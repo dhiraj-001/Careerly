@@ -89,6 +89,17 @@ export const NOTE_ENTITY_TYPES = [
   { value: 'APPLICATION', label: 'Application' },
 ];
 
+export const EXAM_STATUSES = [
+  { value: 'PLANNED', label: 'Planned' },
+  { value: 'APPLIED', label: 'Applied' },
+  { value: 'ADMIT_CARD_OUT', label: 'Admit Card Out' },
+  { value: 'APPEARED', label: 'Appeared' },
+  { value: 'RESULT_OUT', label: 'Result Out' },
+  { value: 'PASSED', label: 'Passed' },
+  { value: 'MISSED', label: 'Missed' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+];
+
 export function getEnumLabel(list, value, fallback = '') {
   const found = list.find((item) => item.value === value);
   return found ? found.label : fallback || value || '';

@@ -3,6 +3,7 @@ import React from 'react';
 import * as opportunitiesApi from '../src/api/opportunities.api';
 import * as remindersApi from '../src/api/reminders.api';
 import * as applicationsApi from '../src/api/applications.api';
+import * as watchlistApi from '../src/api/watchlist.api';
 import { OpportunitiesScreen } from '../src/screens/opportunities/OpportunitiesScreen';
 import { OpportunityDetailScreen } from '../src/screens/opportunities/OpportunityDetailScreen';
 import { OpportunityFormScreen } from '../src/screens/opportunities/OpportunityFormScreen';
@@ -24,6 +25,11 @@ jest.mock('../src/api/reminders.api', () => ({
 
 jest.mock('../src/api/applications.api', () => ({
   createApplication: jest.fn(),
+}));
+
+jest.mock('../src/api/watchlist.api', () => ({
+  listWatches: jest.fn(),
+  checkWatch: jest.fn(),
 }));
 
 jest.mock('../src/context/AuthContext', () => ({
@@ -118,6 +124,32 @@ describe('Opportunities', () => {
 
     fireEvent.press(getByText('Mark as Applied'));
     expect(nav.navigate).toHaveBeenCalledWith('ApplicationForm', { opportunity: opp });
+  });
+
+  it('switches to secondary Watchlist tab inside OpportunitiesScreen', async () => {
+    opportunitiesApi.listOpportunities.mockResolvedValue({
+      items: [],
+      meta: { page: 1, total: 0, totalPages: 0 },
+    });
+    watchlistApi.listWatches.mockResolvedValue({
+      items: [
+        {
+          _id: 'w1',
+          companyName: 'ABC Company',
+          roleOrDepartment: 'Summer Internships',
+          status: 'ACTIVE',
+        },
+      ],
+      meta: { page: 1, limit: 15, total: 1, totalPages: 1 },
+    });
+
+    const nav = createMockNavigation();
+    const { getByText } = renderWithProviders(<OpportunitiesScreen navigation={nav} />);
+
+    fireEvent.press(getByText('Watchlist'));
+    await waitFor(() => {
+      expect(getByText('ABC Company')).toBeTruthy();
+    });
   });
 });
 

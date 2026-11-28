@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { useAppStateRefresh } from './hooks/useAppStateRefresh';
+import { useNotificationSync } from './hooks/useNotificationSync';
 import { RootNavigator } from './navigation/RootNavigator';
 
 const queryClient = new QueryClient({
@@ -21,6 +22,7 @@ const queryClient = new QueryClient({
 function AppShell() {
   const { theme } = useTheme();
   useAppStateRefresh();
+  useNotificationSync();
 
   return (
     <>

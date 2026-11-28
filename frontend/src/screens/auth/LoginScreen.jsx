@@ -50,7 +50,7 @@ export function LoginScreen({ navigation }) {
       >
         <View style={styles.header}>
           <Text style={[typography.screenTitle, { color: colors.textPrimary }]}>
-            Career Tracker
+            Careerly
           </Text>
           <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.xs }]}>
             Sign in to manage your opportunities, applications, and reminders.

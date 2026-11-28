@@ -33,6 +33,13 @@ const TONE_MAP = {
   // Interview
   SCHEDULED: { tone: 'accent', label: 'Scheduled' },
   RESCHEDULED: { tone: 'warning', label: 'Rescheduled' },
+
+  // Exam
+  ADMIT_CARD_OUT: { tone: 'warning', label: 'Admit Card Out' },
+  APPEARED: { tone: 'accent', label: 'Appeared' },
+  RESULT_OUT: { tone: 'warning', label: 'Result Out' },
+  PASSED: { tone: 'success', label: 'Passed' },
+  MISSED: { tone: 'danger', label: 'Missed' },
 };
 
 export function StatusBadge({ status, labelOverride, toneOverride, style }) {
